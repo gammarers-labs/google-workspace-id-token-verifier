@@ -348,7 +348,8 @@
             "projen",
             "ts-jest",
             "ts-node",
-            "typescript"
+            "typescript",
+            "google-auth-library"
           ]
         },
         {

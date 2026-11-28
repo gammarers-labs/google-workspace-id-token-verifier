@@ -49,6 +49,9 @@
     "ts-node": "^10.9.2",
     "typescript": "6.0.x"
   },
+  "dependencies": {
+    "google-auth-library": "^11.3.4"
+  },
   "engines": {
     "node": ">= 20.0.0"
   },
