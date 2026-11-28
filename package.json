@@ -1,5 +1,6 @@
 {
   "name": "google-workspace-id-token-verifier",
+  "description": "Verifies a Google ID token and accepts only email-verified users in the configured Google Workspace domains.",
   "repository": {
     "type": "git",
     "url": "https://github.com/gammarers-labs/google-workspace-id-token-verifier.git"
