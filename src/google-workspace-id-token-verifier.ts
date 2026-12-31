@@ -49,6 +49,12 @@ export interface GoogleWorkspaceIdTokenVerifierOptions {
  */
 const CERTIFICATE_FETCH_MESSAGE_PREFIX = 'Failed to retrieve verification certificates';
 
+/** Request timeout for downloading Google's verification certificates. */
+const CERTIFICATE_REQUEST_TIMEOUT_MS = 30_000;
+
+/** Retry count for downloading Google's verification certificates. */
+const CERTIFICATE_REQUEST_RETRIES = 2;
+
 const showValue = (value: unknown): string => {
   if (typeof value === 'string') {
     return JSON.stringify(value);
@@ -175,7 +181,16 @@ export class GoogleWorkspaceIdTokenVerifier {
     ensureNonEmptyStringArray('workspaceDomains', policy.workspaceDomains);
     this.policy = policy;
     // One client per verifier. OAuth2Client caches the certificates it downloads.
-    this.client = options?.client ?? new OAuth2Client();
+    // gaxios has no request timeout unless the client sets one.
+    this.client = options?.client ?? new OAuth2Client({
+      transporterOptions: {
+        timeout: CERTIFICATE_REQUEST_TIMEOUT_MS,
+        retry: true,
+        retryConfig: {
+          retry: CERTIFICATE_REQUEST_RETRIES,
+        },
+      },
+    });
   }
 
   /**
