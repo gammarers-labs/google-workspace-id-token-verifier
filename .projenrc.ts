@@ -9,7 +9,7 @@ const project = new ProjenTypeScriptProject({
     'google-auth-library@^11.3.4',
   ],
   devDeps: [
-    '@gammarers/projen-projects@^0.8.2',
+    '@gammarers/projen-projects@^0.9.3',
   ],
 });
 project.synth();
