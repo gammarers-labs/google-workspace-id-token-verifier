@@ -8,6 +8,7 @@ export {
   GoogleWorkspaceIdTokenVerifierCertificateFetchError,
   GoogleWorkspaceIdTokenVerifierError,
   GoogleWorkspaceIdTokenVerifierInvalidIdTokenError,
+  GoogleWorkspaceIdTokenVerifierValidateError,
   INVALID_ID_TOKEN_REASON,
   type GoogleWorkspaceIdTokenVerifierInvalidReason,
 } from './core/errors';

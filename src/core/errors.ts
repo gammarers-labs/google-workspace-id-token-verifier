@@ -50,6 +50,21 @@ export class GoogleWorkspaceIdTokenVerifierInvalidIdTokenError extends GoogleWor
 }
 
 /**
+ * `clientIds` or `workspaceDomains` is not a non-empty array of non-empty strings.
+ */
+export class GoogleWorkspaceIdTokenVerifierValidateError extends GoogleWorkspaceIdTokenVerifierError {
+  override readonly name: string = 'GoogleWorkspaceIdTokenVerifierValidateError';
+
+  /**
+   * @param message Text that names the invalid policy field.
+   */
+  constructor(message: string) {
+    super(message);
+    Object.setPrototypeOf(this, GoogleWorkspaceIdTokenVerifierValidateError.prototype);
+  }
+}
+
+/**
  * Google's verification certificates could not be fetched.
  * This is a dependency failure. The original error is {@link cause}.
  */

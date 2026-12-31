@@ -19,7 +19,9 @@ A failure to download Google's verification certificates is reported separately 
 
 `GoogleWorkspaceIdTokenVerifier.verify` asks `google-auth-library` `verifyIdToken` to check the signature, `aud`, `exp`, and `iss`. This package does not check those claims itself.
 
-It then accepts the token only when all of the following hold:
+`clientIds` and `workspaceDomains` must each be a non-empty array of non-empty strings. The constructor throws `GoogleWorkspaceIdTokenVerifierValidateError` when either list is missing that shape, including when a string is passed in place of an array.
+
+`verify` accepts the token only when all of the following hold:
 
 - `hd` equals one of `workspaceDomains`. A token with no `hd` is a personal Google account and is rejected.
 - `email_verified` is true, unless `requireEmailVerified` is false.
@@ -33,6 +35,8 @@ The accepted result includes `payload`, the verified token payload, for further 
 
 - `GoogleWorkspaceIdTokenVerifierInvalidIdTokenError` means the token was rejected. Respond with **401**. The message does not include the token. `reason` is there for logs.
 - `GoogleWorkspaceIdTokenVerifierCertificateFetchError` means the certificates could not be downloaded. Respond with **5xx**. The original error is `cause`. A 401 would make a Google outage look like the caller presented a bad token.
+
+`GoogleWorkspaceIdTokenVerifierValidateError` means `clientIds` or `workspaceDomains` failed the constructor check.
 
 Check the specific error class before the base `GoogleWorkspaceIdTokenVerifierError`.
 
@@ -123,8 +127,8 @@ new GoogleWorkspaceIdTokenVerifier(policy, options?)
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `clientIds` | `readonly string[]` | Yes | OAuth client IDs accepted as `aud`. Any one match is enough. |
-| `workspaceDomains` | `readonly string[]` | Yes | Workspace hosted domains accepted as `hd`. Any one match is enough. |
+| `clientIds` | `readonly string[]` | Yes | OAuth client IDs accepted as `aud`. Any one match is enough. Must be a non-empty array of non-empty strings. |
+| `workspaceDomains` | `readonly string[]` | Yes | Workspace hosted domains accepted as `hd`. Any one match is enough. Must be a non-empty array of non-empty strings. |
 | `requireEmailVerified` | `boolean` | No | When omitted, `email_verified` must be true. Set `false` to skip that check. |
 
 ### GoogleWorkspaceIdTokenVerifierOptions

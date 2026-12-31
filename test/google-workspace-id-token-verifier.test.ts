@@ -6,6 +6,7 @@ import {
   GoogleWorkspaceIdTokenVerifier,
   GoogleWorkspaceIdTokenVerifierCertificateFetchError,
   GoogleWorkspaceIdTokenVerifierInvalidIdTokenError,
+  GoogleWorkspaceIdTokenVerifierValidateError,
   INVALID_ID_TOKEN_REASON,
   type GoogleWorkspaceIdTokenPolicy,
 } from '../src';
@@ -239,6 +240,89 @@ describe('GoogleWorkspaceIdTokenVerifier', () => {
 
     expect(OAuth2Client).toHaveBeenCalledTimes(1);
     expect(verifyIdToken).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('policy validation', () => {
+  const validClientIds = ['client-a'];
+  const validWorkspaceDomains = ['example.com'];
+
+  test.each([
+    {
+      label: 'clientIds as a string',
+      policy: {
+        // GoogleWorkspaceIdTokenPolicy.clientIds accepts only readonly string[].
+        // A string is passed to lock the runtime rejection.
+        clientIds: 'client-a' as unknown as readonly string[],
+        workspaceDomains: validWorkspaceDomains,
+      },
+      message: 'clientIds must be a non-empty array of non-empty strings',
+    },
+    {
+      label: 'workspaceDomains as a string',
+      policy: {
+        clientIds: validClientIds,
+        // GoogleWorkspaceIdTokenPolicy.workspaceDomains accepts only readonly string[].
+        // A string is passed to lock the runtime rejection of substring matches such as hd ample.co.
+        workspaceDomains: 'example.com' as unknown as readonly string[],
+      },
+      message: 'workspaceDomains must be a non-empty array of non-empty strings',
+    },
+    {
+      label: 'an empty clientIds array',
+      policy: {
+        clientIds: [],
+        workspaceDomains: validWorkspaceDomains,
+      },
+      message: 'clientIds must be a non-empty array of non-empty strings',
+    },
+    {
+      label: 'an empty workspaceDomains array',
+      policy: {
+        clientIds: validClientIds,
+        workspaceDomains: [],
+      },
+      message: 'workspaceDomains must be a non-empty array of non-empty strings',
+    },
+    {
+      label: 'an empty clientIds element',
+      policy: {
+        clientIds: [''],
+        workspaceDomains: validWorkspaceDomains,
+      },
+      message: 'clientIds must be a non-empty array of non-empty strings',
+    },
+    {
+      label: 'an empty workspaceDomains element',
+      policy: {
+        clientIds: validClientIds,
+        workspaceDomains: [''],
+      },
+      message: 'workspaceDomains must be a non-empty array of non-empty strings',
+    },
+    {
+      label: 'a non-string clientIds element',
+      policy: {
+        // GoogleWorkspaceIdTokenPolicy.clientIds accepts only readonly string[].
+        // A number element is passed to lock the runtime rejection.
+        clientIds: [1] as unknown as readonly string[],
+        workspaceDomains: validWorkspaceDomains,
+      },
+      message: 'clientIds must be a non-empty array of non-empty strings',
+    },
+    {
+      label: 'a non-string workspaceDomains element',
+      policy: {
+        clientIds: validClientIds,
+        // GoogleWorkspaceIdTokenPolicy.workspaceDomains accepts only readonly string[].
+        // A number element is passed to lock the runtime rejection.
+        workspaceDomains: [1] as unknown as readonly string[],
+      },
+      message: 'workspaceDomains must be a non-empty array of non-empty strings',
+    },
+  ])('rejects $label', ({ policy: invalidPolicy, message }) => {
+    expect(() => new GoogleWorkspaceIdTokenVerifier(invalidPolicy)).toThrow(GoogleWorkspaceIdTokenVerifierValidateError);
+    expect(() => new GoogleWorkspaceIdTokenVerifier(invalidPolicy)).toThrow(message);
   });
 });
 
