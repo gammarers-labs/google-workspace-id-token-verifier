@@ -241,6 +241,21 @@ describe('GoogleWorkspaceIdTokenVerifier', () => {
     expect(OAuth2Client).toHaveBeenCalledTimes(1);
     expect(verifyIdToken).toHaveBeenCalledTimes(2);
   });
+
+  test('creates a default OAuth2Client with a certificate request timeout and retry limit', () => {
+    new GoogleWorkspaceIdTokenVerifier(policy);
+
+    // Values locked here, not imported from the verifier.
+    expect(OAuth2Client).toHaveBeenCalledWith({
+      transporterOptions: {
+        timeout: 30_000,
+        retry: true,
+        retryConfig: {
+          retry: 2,
+        },
+      },
+    });
+  });
 });
 
 describe('policy validation', () => {
