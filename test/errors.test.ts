@@ -2,6 +2,7 @@ import {
   GoogleWorkspaceIdTokenVerifierCertificateFetchError,
   GoogleWorkspaceIdTokenVerifierError,
   GoogleWorkspaceIdTokenVerifierInvalidIdTokenError,
+  GoogleWorkspaceIdTokenVerifierValidateError,
   INVALID_ID_TOKEN_REASON,
 } from '../src';
 
@@ -27,5 +28,17 @@ describe('GoogleWorkspaceIdTokenVerifierError', () => {
     expect(error.name).toBe('GoogleWorkspaceIdTokenVerifierCertificateFetchError');
     expect(error.cause).toBe(cause);
     expect(error.message).not.toContain('500');
+  });
+
+  test('validate error keeps the message', () => {
+    const error = new GoogleWorkspaceIdTokenVerifierValidateError(
+      'clientIds must be a non-empty array of non-empty strings',
+    );
+
+    expect(error).toBeInstanceOf(GoogleWorkspaceIdTokenVerifierValidateError);
+    expect(error).toBeInstanceOf(GoogleWorkspaceIdTokenVerifierError);
+    expect(error).toBeInstanceOf(Error);
+    expect(error.name).toBe('GoogleWorkspaceIdTokenVerifierValidateError');
+    expect(error.message).toBe('clientIds must be a non-empty array of non-empty strings');
   });
 });

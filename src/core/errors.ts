@@ -19,7 +19,7 @@ export type GoogleWorkspaceIdTokenVerifierInvalidReason =
 
 /**
  * Base type for errors thrown by this package.
- * Callers distinguish a rejected token from a certificate fetch failure by the subclass.
+ * Callers distinguish a rejected token, a certificate fetch failure, and an invalid policy by the subclass.
  */
 export abstract class GoogleWorkspaceIdTokenVerifierError extends Error {
   override readonly name: string = 'GoogleWorkspaceIdTokenVerifierError';
@@ -46,6 +46,21 @@ export class GoogleWorkspaceIdTokenVerifierInvalidIdTokenError extends GoogleWor
     super(message);
     this.reason = reason;
     Object.setPrototypeOf(this, GoogleWorkspaceIdTokenVerifierInvalidIdTokenError.prototype);
+  }
+}
+
+/**
+ * `clientIds` or `workspaceDomains` is not a non-empty array of non-empty strings.
+ */
+export class GoogleWorkspaceIdTokenVerifierValidateError extends GoogleWorkspaceIdTokenVerifierError {
+  override readonly name: string = 'GoogleWorkspaceIdTokenVerifierValidateError';
+
+  /**
+   * @param message Text that names the invalid policy field.
+   */
+  constructor(message: string) {
+    super(message);
+    Object.setPrototypeOf(this, GoogleWorkspaceIdTokenVerifierValidateError.prototype);
   }
 }
 

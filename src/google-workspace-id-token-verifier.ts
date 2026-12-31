@@ -2,6 +2,7 @@ import { OAuth2Client, type TokenPayload } from 'google-auth-library';
 import {
   GoogleWorkspaceIdTokenVerifierCertificateFetchError,
   GoogleWorkspaceIdTokenVerifierInvalidIdTokenError,
+  GoogleWorkspaceIdTokenVerifierValidateError,
   INVALID_ID_TOKEN_REASON,
 } from './core/errors';
 
@@ -48,6 +49,16 @@ export interface GoogleWorkspaceIdTokenVerifierOptions {
  */
 const CERTIFICATE_FETCH_MESSAGE_PREFIX = 'Failed to retrieve verification certificates';
 
+/** Request timeout for downloading Google's verification certificates. */
+const CERTIFICATE_REQUEST_TIMEOUT_MS = 30_000;
+
+/** Retry count for downloading Google's verification certificates. */
+const CERTIFICATE_REQUEST_RETRIES = 2;
+
+/**
+ * Formats a claim value for an error message.
+ * Strings are JSON-quoted so an empty value is visible.
+ */
 const showValue = (value: unknown): string => {
   if (typeof value === 'string') {
     return JSON.stringify(value);
@@ -55,8 +66,33 @@ const showValue = (value: unknown): string => {
   return String(value);
 };
 
+/**
+ * True when `value` is a string with at least one character.
+ */
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0;
+
+/**
+ * True when `value` is an array with at least one non-empty string.
+ * A string is rejected so `includes` cannot match a substring of a domain.
+ */
+const isNonEmptyStringArray = (value: unknown): value is readonly string[] =>
+  Array.isArray(value) && value.length > 0 && value.every((item) => isNonEmptyString(item));
+
+/**
+ * Throws when a policy list is missing, empty, or holds a blank or non-string entry.
+ *
+ * @param name Policy field being checked.
+ * @param value Runtime value of that field.
+ * @throws GoogleWorkspaceIdTokenVerifierValidateError The value is not a non-empty array of non-empty strings.
+ */
+const ensureNonEmptyStringArray = (name: 'clientIds' | 'workspaceDomains', value: unknown): void => {
+  if (!isNonEmptyStringArray(value)) {
+    throw new GoogleWorkspaceIdTokenVerifierValidateError(
+      `${name} must be a non-empty array of non-empty strings`,
+    );
+  }
+};
 
 /**
  * Returns true when `google-auth-library` failed to download verification certificates.
@@ -139,16 +175,31 @@ export class GoogleWorkspaceIdTokenVerifier {
   private readonly client: OAuth2Client;
 
   /**
+   * Validates `policy` and creates a verifier for that client ID and domain set.
+   *
    * @param policy Client IDs, hosted domains, and email verification.
    * @param options Client to use instead of a new one.
+   * @throws GoogleWorkspaceIdTokenVerifierValidateError `clientIds` or `workspaceDomains` is not a non-empty array of non-empty strings.
    */
   public constructor(
     policy: GoogleWorkspaceIdTokenPolicy,
     options?: GoogleWorkspaceIdTokenVerifierOptions,
   ) {
+    // Reject a string list here. Array#includes on a string is a substring check.
+    ensureNonEmptyStringArray('clientIds', policy.clientIds);
+    ensureNonEmptyStringArray('workspaceDomains', policy.workspaceDomains);
     this.policy = policy;
     // One client per verifier. OAuth2Client caches the certificates it downloads.
-    this.client = options?.client ?? new OAuth2Client();
+    // gaxios has no request timeout unless the client sets one.
+    this.client = options?.client ?? new OAuth2Client({
+      transporterOptions: {
+        timeout: CERTIFICATE_REQUEST_TIMEOUT_MS,
+        retry: true,
+        retryConfig: {
+          retry: CERTIFICATE_REQUEST_RETRIES,
+        },
+      },
+    });
   }
 
   /**
