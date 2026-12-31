@@ -175,6 +175,8 @@ export class GoogleWorkspaceIdTokenVerifier {
   private readonly client: OAuth2Client;
 
   /**
+   * Validates `policy` and creates a verifier for that client ID and domain set.
+   *
    * @param policy Client IDs, hosted domains, and email verification.
    * @param options Client to use instead of a new one.
    * @throws GoogleWorkspaceIdTokenVerifierValidateError `clientIds` or `workspaceDomains` is not a non-empty array of non-empty strings.

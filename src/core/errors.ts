@@ -19,7 +19,7 @@ export type GoogleWorkspaceIdTokenVerifierInvalidReason =
 
 /**
  * Base type for errors thrown by this package.
- * Callers distinguish a rejected token from a certificate fetch failure by the subclass.
+ * Callers distinguish a rejected token, a certificate fetch failure, and an invalid policy by the subclass.
  */
 export abstract class GoogleWorkspaceIdTokenVerifierError extends Error {
   override readonly name: string = 'GoogleWorkspaceIdTokenVerifierError';
