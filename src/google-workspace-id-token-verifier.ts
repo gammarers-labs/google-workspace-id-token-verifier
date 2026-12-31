@@ -55,6 +55,10 @@ const CERTIFICATE_REQUEST_TIMEOUT_MS = 30_000;
 /** Retry count for downloading Google's verification certificates. */
 const CERTIFICATE_REQUEST_RETRIES = 2;
 
+/**
+ * Formats a claim value for an error message.
+ * Strings are JSON-quoted so an empty value is visible.
+ */
 const showValue = (value: unknown): string => {
   if (typeof value === 'string') {
     return JSON.stringify(value);
@@ -62,6 +66,9 @@ const showValue = (value: unknown): string => {
   return String(value);
 };
 
+/**
+ * True when `value` is a string with at least one character.
+ */
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0;
 
